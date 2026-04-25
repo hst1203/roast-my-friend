@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roast My Friend</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111;
+    --border: #222;
+    --gold: #f5c518;
+    --fire: #ff4e00;
+    --text: #f0f0f0;
+    --muted: #666;
+    --red: #e63946;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+    background-image: 
+      radial-gradient(ellipse at 20% 0%, rgba(255,78,0,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(245,197,24,0.08) 0%, transparent 60%);
+  }
+
+  .container { max-width: 640px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 36px; }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 14vw, 88px);
+    letter-spacing: 4px;
+    line-height: 0.9;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--fire) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(255,78,0,0.4));
+  }
+
+  .header .sub {
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .field { margin-bottom: 20px; }
+
+  label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: #0a0a0a;
+    border: 1px solid #2a2a2a;
+    border-radius: 2px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+
+  input[type="text"]:focus, textarea:focus { border-color: var(--gold); }
+  textarea { min-height: 72px; }
+
+  .slider-section { margin-bottom: 24px; }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .slider-labels .savage { color: var(--red); font-weight: 700; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 0;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    outline: none;
+    background: linear-gradient(to right, #4CAF50, var(--gold), var(--fire), var(--red));
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 3px solid var(--fire);
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(255,78,0,0.6);
+    transition: box-shadow 0.2s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 20px rgba(255,78,0,0.9);
+  }
+
+  .slider-value {
+    text-align: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    margin-top: 10px;
+    transition: color 0.3s;
+    color: var(--gold);
+  }
+
+  .fire-btn {
+    width: 100%;
+    padding: 18px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 4px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--fire), var(--red));
+    color: white;
+    transition: all 0.2s;
+    box-shadow: 0 4px 24px rgba(255,78,0,0.4);
+    margin-top: 4px;
+  }
+
+  .fire-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(255,78,0,0.6);
+  }
+
+  .fire-btn:active:not(:disabled) { transform: translateY(0); }
+  .fire-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .output-wrap {
+    display: none;
+    margin-top: 8px;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .output-wrap.visible { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .scroll-bg {
+    background: linear-gradient(160deg, #1a1200 0%, #0f0900 100%);
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    padding: 32px 28px;
+    position: relative;
+    box-shadow: 0 0 40px rgba(245,197,24,0.15), inset 0 0 60px rgba(0,0,0,0.5);
+  }
+
+  .scroll-bg::before {
+    content: '';
+    position: absolute;
+    top: 6px; left: 6px; right: 6px; bottom: 6px;
+    border: 1px solid rgba(245,197,24,0.15);
+    pointer-events: none;
+  }
+
+  .roast-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 5px;
+    color: var(--gold);
+    opacity: 0.6;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .roast-text {
+    font-family: 'Permanent Marker', cursive;
+    font-size: clamp(15px, 3.5vw, 18px);
+    line-height: 1.9;
+    color: #f5ead0;
+  }
+
+  .roast-text .para { margin-bottom: 22px; }
+  .roast-text .para:last-child { margin-bottom: 0; }
+
+  .error-msg {
+    color: var(--red);
+    font-size: 12px;
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  .dots { display: inline-flex; gap: 4px; }
+  .dots span { animation: blink 1.2s infinite; }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>ROAST<br>MY FRIEND</h1>
+    <p class="sub">AI-Powered Bars of Destruction</p>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label>Friend's Name</label>
+      <input type="text" id="name" placeholder="Who's catching these bars?" maxlength="40">
+    </div>
+    <div class="field">
+      <label>Their Embarrassing Sport / Hobby</label>
+      <input type="text" id="sport" placeholder="e.g. plays Fortnite 24/7, never hits in baseball...">
+    </div>
+    <div class="field">
+      <label>A Signature L They've Taken</label>
+      <textarea id="story" placeholder="That time they struck out with the bases loaded, fell off a skateboard in front of everyone..."></textarea>
+    </div>
+    <div class="field">
+      <label>One More Weakness (optional)</label>
+      <input type="text" id="extra" placeholder="Bad haircut, obsessed with something cringe...">
+    </div>
+
+    <div class="slider-section">
+      <label>Savage Level</label>
+      <div class="slider-labels">
+        <span>😇 Gentle</span>
+        <span class="savage">☠️ Max Damage</span>
+      </div>
+      <input type="range" id="savage" min="1" max="10" value="5">
+      <div class="slider-value" id="sliderVal">Level 5 — Mid-Range Havoc</div>
+    </div>
+
+    <button class="fire-btn" id="roastBtn" onclick="generateRoast()">🔥 DROP THE BARS 🔥</button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <div class="output-wrap" id="outputWrap">
+    <div class="scroll-bg">
+      <div class="roast-label">— THE WRAP —</div>
+      <div class="roast-text" id="roastText"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const labels = ["","Level 1 — Basically a Compliment","Level 2 — Mild Shade","Level 3 — Getting Spicy","Level 4 — Eyebrow Raiser","Level 5 — Mid-Range Havoc","Level 6 — Certified Ouch","Level 7 — Crowd Goes Silent","Level 8 — Scorched Earth","Level 9 — No Coming Back","Level 10 — MAXIMUM DESTRUCTION ☠️"];
+const colors = ["","#4CAF50","#8BC34A","#CDDC39","#FFC107","#FF9800","#FF5722","#f44336","#e53935","#c62828","#b71c1c"];
+
+const slider = document.getElementById('savage');
+const sliderVal = document.getElementById('sliderVal');
+
+slider.addEventListener('input', () => {
+  const v = +slider.value;
+  sliderVal.textContent = labels[v];
+  sliderVal.style.color = colors[v];
+});
+
+async function generateRoast() {
+  const name = document.getElementById('name').value.trim();
+  const sport = document.getElementById('sport').value.trim();
+  const story = document.getElementById('story').value.trim();
+  const extra = document.getElementById('extra').value.trim();
+  const level = +slider.value;
+  const errorMsg = document.getElementById('errorMsg');
+  errorMsg.textContent = '';
+
+  if (!name || !sport || !story) {
+    errorMsg.textContent = '⚠️ Fill in the name, sport/hobby, and their L first.';
+    return;
+  }
+
+  const savageness = ["","very gentle and playful, more of a friendly joke","mild and light-hearted teasing","moderately spicy and starting to sting","noticeably cutting with real shots landing","solidly savage — crowd gasping territory","quite savage with no mercy","very savage, scorched earth energy","brutally savage, nothing sacred","devastatingly savage — rap battle elimination level","at ABSOLUTE MAXIMUM savagery, legendary destruction, no survivors"][level];
+
+  const btn = document.getElementById('roastBtn');
+  const outputWrap = document.getElementById('outputWrap');
+  const roastText = document.getElementById('roastText');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="dots"><span>🔥</span><span>🔥</span><span>🔥</span></span>';
+  outputWrap.classList.remove('visible');
+
+  const prompt = `You are a rap battle lyricist writing a roast in wrapper (rap verse) style for a group of 13-year-old friends having fun together.
+
+Target: ${name}
+Their embarrassing hobby/sport: ${sport}
+A specific L they took: ${story}${extra ? `\nAnother weakness: ${extra}` : ''}
+Savage Level: ${level}/10 — ${savageness}
+
+Write exactly TWO paragraphs of rap bars roasting ${name}. Each paragraph should be 4-6 rhyming lines. Make it flow, make it rhyme, and weave in the specific details. Match the savage level carefully.
+
+Output ONLY the two paragraphs separated by a blank line. No labels, no intro, no explanation.`;
+
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await resp.json();
+    const text = (data.content || []).find(b => b.type === 'text')?.text || '';
+    if (!text) throw new Error('empty');
+
+    const paras = text.trim().split(/\n\n+/);
+    roastText.innerHTML = paras.map(p =>
+      `<div class="para">${p.trim().replace(/\n/g,'<br>')}</div>`
+    ).join('');
+
+    outputWrap.classList.add('visible');
+    setTimeout(() => outputWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+
+  } catch(e) {
+    errorMsg.textContent = '⚠️ Something went wrong — try again.';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🔥 DROP THE BARS 🔥';
+  }
+}
+</script>
+</body>
+</html>
